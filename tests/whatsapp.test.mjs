@@ -86,16 +86,11 @@ test("cria uma URL do WhatsApp que preserva todo o conteúdo", () => {
 
 })
 
-test("o reenvio usa a solicitação existente sem gravar outra no banco", () => {
-
-    const trechoReenvio =
-        codigoAplicacao.match(
-            /function reenviarSolicitacaoWhatsapp[\s\S]*?function limparDadosAposEnvio/
-        )?.[0] || ""
-
-    assert.notEqual(trechoReenvio, "")
-    assert.match(trechoReenvio, /solicitacao\.id/)
-    assert.match(trechoReenvio, /solicitacao\.itens/)
-    assert.doesNotMatch(trechoReenvio, /salvarSolicitacaoFirebase/)
-
+test("o envio grava antes de abrir o WhatsApp e usa o ID gravado", () => {
+    const envio = codigoAplicacao.match(/document.getElementById\('request'\).onsubmit[\s\S]*?function renderProfile/)?.[0] || ""
+    assert.notEqual(envio, "")
+    assert.match(envio, /await salvarSolicitacaoFirebase\(data\)/)
+    assert.match(envio, /criarUrlWhatsapp\(data,id,data.itens\)/)
+    assert.ok(envio.indexOf('await salvarSolicitacaoFirebase(data)') < envio.indexOf('window.location.assign(url)'))
+    assert.ok(envio.indexOf('cart={};') < envio.indexOf('window.location.assign(url)'))
 })
