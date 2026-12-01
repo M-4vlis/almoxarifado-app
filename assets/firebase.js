@@ -26,7 +26,9 @@ import {
     getAuth,
     signInWithEmailAndPassword,
     signOut,
-    onAuthStateChanged
+    onAuthStateChanged,
+    setPersistence,
+    browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"
 
 // =========================
@@ -120,7 +122,9 @@ function normalizarPerfil(perfil) {
 
     if (
         perfilTratado === "admin" ||
-        perfilTratado === "usuario"
+        perfilTratado === "usuario" ||
+        perfilTratado === "full" ||
+        perfilTratado === "padrao"
     ) {
 
         return perfilTratado
@@ -315,9 +319,11 @@ async function buscarUsuarioFirebase(uid) {
             normalizarPerfil(
                 dadosUsuario.perfil
             ),
+        nivelAcesso: dadosUsuario.nivelAcesso || "PADRÃO",
+        versaoAcesso: dadosUsuario.versaoAcesso || 0,
 
         ativo:
-            dadosUsuario.ativo !== false
+            dadosUsuario.ativo === true && dadosUsuario.versaoAcesso === 2
 
     }
 
@@ -327,13 +333,19 @@ async function buscarUsuarioFirebase(uid) {
 // LOGIN
 // =========================
 
-async function loginFirebase(matricula, cpf) {
+async function loginFirebase(matricula, senhaDigitada) {
+
+    if (!matricula || tratarMatricula(matricula) !== tratarMatricula(senhaDigitada)) {
+        throw new Error("Digite sua matrícula nos dois campos.")
+    }
 
     const emailLogin =
         montarEmailLogin(matricula)
 
     const senha =
-        tratarCpf(cpf)
+        `M${tratarMatricula(senhaDigitada)}`
+
+    await setPersistence(auth, browserSessionPersistence)
 
     const credencial =
         await signInWithEmailAndPassword(
@@ -384,7 +396,8 @@ async function loginFirebase(matricula, cpf) {
             usuarioFirestore.perfil,
 
         ativo:
-            usuarioFirestore.ativo
+            usuarioFirestore.ativo,
+        nivelAcesso: usuarioFirestore.nivelAcesso
 
     }
 
@@ -449,7 +462,8 @@ function observarUsuarioLogado(callback) {
                         usuarioFirestore.perfil,
 
                     ativo:
-                        usuarioFirestore.ativo
+                        usuarioFirestore.ativo,
+                    nivelAcesso: usuarioFirestore.nivelAcesso
 
                 })
 
@@ -462,6 +476,7 @@ function observarUsuarioLogado(callback) {
                     erro
                 )
 
+                await signOut(auth)
                 callback(null)
 
             }
@@ -939,12 +954,7 @@ async function listarMateriaisVps(incluirEstoqueAdmin = false) {
         }
 
         catch (erroAdmin) {
-
-            console.warn(
-                "Detalhes administrativos indisponíveis. Carregando catálogo comum:",
-                erroAdmin
-            )
-
+            throw erroAdmin
         }
 
     }
