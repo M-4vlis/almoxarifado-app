@@ -2,87 +2,10 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function estaLogado() {
-      return request.auth != null;
-    }
-
-    function dadosUsuario() {
-      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
-    }
-
-    function ehAdmin() {
-      return estaLogado()
-        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
-        && dadosUsuario().perfil == "admin"
-        && dadosUsuario().ativo == true;
-    }
-
-    function ehDono(uid) {
-      return estaLogado() && request.auth.uid == uid;
-    }
-
-    function ehDonoSolicitacao() {
-      return estaLogado()
-        && (
-          resource.data.usuarioUid == request.auth.uid
-          || (
-            exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
-            && (
-              resource.data.usuarioMatricula == dadosUsuario().matricula
-              || (
-                resource.data.usuarioSolicitante is map
-                && resource.data.usuarioSolicitante.matricula == dadosUsuario().matricula
-              )
-            )
-          )
-        );
-    }
-
-    function ehDonoNovaSolicitacao() {
-      return estaLogado()
-        && request.resource.data.usuarioUid == request.auth.uid;
-    }
-
-    match /usuarios/{uid} {
-      allow read: if ehDono(uid) || ehAdmin();
-      allow create, update, delete: if ehAdmin();
-    }
-
-    match /materiais/{materialId} {
-      allow read: if estaLogado();
-      allow create, update, delete: if ehAdmin();
-    }
-
-    match /solicitacoes/{solicitacaoId} {
-      allow create: if ehDonoNovaSolicitacao();
-
-      allow read: if ehAdmin() || ehDonoSolicitacao();
-
-      allow update, delete: if ehAdmin();
-    }
-
-    match /vinculosRequisicoes/{vinculoId} {
-      allow read: if ehAdmin();
-      allow create, update, delete: if ehAdmin();
-    }
-
-    match /requisicoesPorGlpi/{glpiId} {
-      allow read: if ehAdmin();
-      allow create, update, delete: if ehAdmin();
-    }
-
-    match /resumosAdmin/{resumoId} {
-      allow read: if ehAdmin();
-      allow create, update, delete: if ehAdmin();
-    }
-
-    match /configuracoes/{document=**} {
-      allow read: if estaLogado();
-      allow write: if ehAdmin();
-    }
-
-    match /importacoes/{document=**} {
-      allow read, write: if ehAdmin();
+    // A aplicação pública consulta somente a API sem quantidades.
+    // Os dados históricos permanecem privados. Rotinas com Admin SDK não usam estas regras.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
