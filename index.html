@@ -3,135 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#092f35">
+  <meta name="theme-color" content="#143cf5">
   <title>Almoxarifado Inteligente</title>
-  <link rel="stylesheet" href="assets/style.css?v=4">
-  <script type="module" src="assets/app.js?v=3"></script>
+  <link rel="stylesheet" href="assets/style.css?v=5">
+  <script type="module" src="assets/app.js?v=5"></script>
 </head>
 <body>
   <header class="topo">
-    <div class="limite topo-conteudo">
-      <div class="marca">
-        <svg viewBox="0 0 40 44" width="36" height="40" aria-hidden="true">
-          <path fill="#76efd0" d="M20 0 39 10 20 20 1 10Z"/>
-          <path fill="#39c8a7" d="M1 13 18.5 22.5V43L1 33Z"/>
-          <path fill="#bcffea" d="M39 13 21.5 22.5V43L39 33Z"/>
-          <path fill="#092f35" d="m9 5.8 3-1.6L31 14v10l-3 1.6v-10Z"/>
-        </svg>
-        <strong>Almoxarifado <span>Inteligente</span></strong>
-      </div>
-      <div class="acoes-topo">
+    <div class="limite">
+      <div class="barra">
+        <div class="marca">
+          <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true">
+            <path fill="#ffda38" d="M1 29 20 39 39 29V22L20 32 1 22Z"/>
+            <path fill="white" d="M1 18 20 28 39 18V11L20 21 1 11ZM4 8 20 0 36 8 20 16Z"/>
+          </svg>
+          <strong>Almoxarifado <span>Inteligente</span></strong>
+        </div>
         <div class="tema">
           <button id="alternarTema" type="button" aria-label="Alternar tema">☾</button>
-          <svg class="icone lua" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 13A9.3 9.3 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
-          </svg>
-          <svg class="icone sol" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
-          </svg>
+          <svg class="icone lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9.3 9.3 0 0 1 11 3a9 9 0 1 0 10 10ZM18 2v5m-2.5-2.5h5"/></svg>
+          <svg class="icone sol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
         </div>
-        <button id="abrirLista" class="botao-lista" type="button">
-          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="8" y="2" width="8" height="5" rx="2"/>
-            <path d="M8 4.5H6a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2M8 12h8m-8 5h5"/>
-          </svg>
-          <span>Lista</span>
-          <span id="contadorLista" aria-live="polite">0</span>
-        </button>
+        <div class="atalho">
+          <button id="abrirLista" type="button" aria-haspopup="dialog" aria-controls="painelLista">
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12a2 2 0 0 1 2 2l1 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2L4 9a2 2 0 0 1 2-2ZM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg>
+            <span id="contadorLista" aria-live="polite">0</span>
+            <span class="ver-lista">Minha lista</span>
+            <svg class="icone seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
-
-  <main>
-    <div class="busca-fundo">
-      <div class="limite">
-        <section class="introducao">
-          <div>
-            <h1>Buscar material<span aria-hidden="true">.</span></h1>
-            <p>Consulte a disponibilidade e monte sua lista.</p>
-          </div>
-          <svg class="ilustracao" viewBox="0 0 440 176" aria-hidden="true">
-            <defs>
-              <pattern id="grade" width="88" height="46" patternUnits="userSpaceOnUse" x="20" y="8">
-                <path d="M0 0 88 46M0 46 88 0" stroke="#8cecd6" stroke-opacity=".15" fill="none"/>
-              </pattern>
-              <g id="caixa">
-                <path fill="var(--tampa)" d="M0 0 42 22 0 44-42 22Z"/>
-                <path fill="var(--frente)" d="M-42 22 0 44v45l-42-22Z"/>
-                <path fill="var(--lado)" d="M42 22 0 44v45l42-22Z"/>
-                <path fill="#fff" opacity=".52" d="m-26 13.6 10-5.2 42 22v15l-10 5.2v-15Z"/>
-                <g transform="matrix(1 .524 0 1 -35 43)">
-                  <rect width="19" height="15" rx="1.5" fill="#fff" opacity=".88"/>
-                  <path stroke="#164448" stroke-width="1.5" d="M3 3v6m3-6v6m2-6v6m4-6v6m3-6v6M3 12h8"/>
-                </g>
-                <path d="m27 66 9-5" stroke="#092f35" stroke-width="3" opacity=".48"/>
-              </g>
-            </defs>
-            <path fill="url(#grade)" d="M0 0h440v176H0Z"/>
-            <g fill="none" stroke="#7cebd2" stroke-width="1.5">
-              <path d="m8 144 103-54 72 38m107 7 68-35 34 18 48-25" stroke-dasharray="5 5"/>
-              <circle cx="111" cy="90" r="5" fill="#7cebd2"/>
-              <circle cx="392" cy="118" r="5" fill="#7cebd2"/>
-              <path d="M133 34h16m-8-8v16m229 3h12m-6-6v12M74 133h10m-5-5v10"/>
-            </g>
-            <g class="caixa-verde">
-              <use href="#caixa" x="240" y="54"/>
-              <use href="#caixa" x="196" y="77"/>
-            </g>
-            <use href="#caixa" class="caixa-clara" x="284" y="77"/>
-            <use href="#caixa" class="caixa-ouro" x="240" y="7"/>
+  <div class="capa">
+    <div class="limite">
+      <div class="chamada">
+        <h1>O que você<br>precisa hoje<span>?</span></h1>
+        <div class="arte" aria-hidden="true">
+          <svg width="0" height="0" style="position:absolute">
+            <filter id="recorte" color-interpolation-filters="sRGB">
+              <feComponentTransfer><feFuncA type="linear" slope="1.6" intercept="-.6"/></feComponentTransfer>
+            </filter>
           </svg>
-        </section>
-
-        <section class="filtros" aria-label="Filtros de materiais">
-          <div class="campo">
-            <label for="busca">Material ou código</label>
-            <div class="controle">
-              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
-              </svg>
-              <input id="busca" type="search" placeholder="Ex.: papel A4 ou 200001234" autocomplete="off" enterkeyhint="search">
-            </div>
-          </div>
-          <div class="campo">
-            <label for="almoxarifado">Almoxarifado</label>
-            <div class="controle">
-              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 21V8l10-5 10 5v13H2Zm4 0V11h12v10M6 14.5h12M6 18h12"/>
-              </svg>
-              <select id="almoxarifado">
-                <option value="">Todos os almoxarifados</option>
-              </select>
-              <svg class="icone seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </div>
-          </div>
-        </section>
+          <img src="assets/manutencao.webp" width="640" height="640" alt="">
+        </div>
       </div>
+      <label class="pesquisa" for="busca">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg>
+        <input id="busca" aria-label="Buscar por material ou código" type="search" placeholder="Buscar por material ou código" autocomplete="off" enterkeyhint="search">
+      </label>
     </div>
-
-    <div class="limite catalogo">
-      <div class="linha-resultados">
-        <h2>Materiais</h2>
-        <span id="totalResultados" aria-live="polite"></span>
-      </div>
-      <p id="status" class="status" role="status">Carregando materiais…</p>
-      <div id="resultados" class="resultados" aria-live="polite"></div>
-      <button id="mostrarMais" class="mostrar-mais" type="button" hidden>
-        Mostrar mais materiais
-        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
+  </div>
+  <main class="limite">
+    <fieldset id="almoxarifado">
+      <legend>Almoxarifado</legend>
+      <label><input type="radio" name="almoxarifado" value="" checked><span><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Todos</span></label>
+    </fieldset>
+    <div class="titulo">
+      <h2>Materiais</h2>
+      <span id="totalResultados" aria-live="polite"></span>
     </div>
+    <p id="status" role="status">Carregando materiais…</p>
+    <div id="resultados" aria-live="polite"></div>
+    <button id="mostrarMais" type="button" hidden>Mostrar mais materiais <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   </main>
 
   <div id="painelLista" class="sobreposicao" hidden>
     <div class="fundo-painel" data-fechar></div>
     <section class="painel" role="dialog" aria-modal="true" aria-labelledby="tituloLista">
       <div class="painel-cabecalho">
-        <div>
-          <p>Solicitação</p>
-          <h2 id="tituloLista">Minha lista</h2>
-        </div>
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12a2 2 0 0 1 2 2l1 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2L4 9a2 2 0 0 1 2-2ZM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg><h2 id="tituloLista">Minha lista</h2>
         <button class="fechar" type="button" data-fechar aria-label="Fechar lista">
           <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
         </button>
@@ -173,29 +114,17 @@
 
   <template id="modeloMaterial">
     <article class="material">
-      <div class="material-topo">
-        <div class="identificacao">
-          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 5v14M7 5v14m3-14v14m5-14v14m2-14v14m4-14v14"/>
-          </svg>
-          <span class="codigo"></span>
-        </div>
-        <span class="disponibilidade"></span>
+      <div class="foto" aria-hidden="true"><svg class="icone pacote" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg></div>
+      <div class="dados">
+        <h3></h3>
+        <span class="codigo"></span>
       </div>
-      <h3></h3>
-      <div class="material-acao">
-        <div class="origem">
-          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/>
-            <circle cx="12" cy="10" r="2.6"/>
-          </svg>
-          <p class="local"></p>
-        </div>
-        <button type="button">
-          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Adicionar
-        </button>
-      </div>
+      <div class="origem"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><span class="local"></span></div>
+      <span class="disponibilidade"></span>
+      <button type="button">
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Adicionar</span>
+      </button>
     </article>
   </template>
 </body>

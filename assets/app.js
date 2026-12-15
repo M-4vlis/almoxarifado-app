@@ -112,22 +112,50 @@ async function carregarCatalogo() {
 
 function prepararCatalogo() {
   const locais = [...new Set(materiais.map(item => item.almoxarifado))].sort()
-  for (const local of locais) $("almoxarifado").add(new Option(local, local))
+  for (const local of locais) {
+    const rotulo = document.createElement("label")
+    const opcao = document.createElement("input")
+    opcao.type = "radio"
+    opcao.name = "almoxarifado"
+    opcao.value = local
+    const nome = document.createElement("span")
+    nome.textContent = local.charAt(0) + local.slice(1).toLocaleLowerCase("pt-BR")
+    rotulo.append(opcao, nome)
+    $("almoxarifado").append(rotulo)
+  }
   filtrar()
 }
 
 function filtrar() {
   const busca = normalizar($("busca").value)
-  const local = $("almoxarifado").value
+  const local = $("almoxarifado").querySelector("input:checked").value
   encontrados = materiais.filter(item => {
     if (local && item.almoxarifado !== local) return false
     return !busca || item.busca.includes(busca)
   })
   exibidos = 0
   $("resultados").replaceChildren()
-  $("totalResultados").textContent = encontrados.length + (encontrados.length === 1 ? " resultado" : " resultados")
+  $("totalResultados").textContent = encontrados.length.toLocaleString("pt-BR") + (encontrados.length === 1 ? " resultado" : " resultados")
   mostrarMais()
 }
+
+// Fotos do catálogo local. Só usar códigos com imagem cadastrada.
+const fotos = new Set([
+  "200000006", "200000015", "200000034", "200000075", "200000112", "200000138",
+  "200000149", "200001008", "200001009", "200001010", "200001015", "200001095",
+  "200001356", "200001915", "200001916", "200001917", "200001918", "200001920",
+  "200001921", "200001922", "200001923", "200001924", "200001925", "200001926",
+  "200002055", "200002056", "200002121", "200002131", "200002207", "200002344",
+  "200002642", "200002643", "200002709", "200003582", "200003583", "200003585",
+  "200003586", "200003589", "200003594", "200003595", "200003611", "200003613",
+  "200003618", "200003629", "200003630", "200003631", "200003632", "200003957",
+  "200004299", "200004676", "200004951", "200004952", "200004980", "200004981",
+  "200005244", "200005321", "200005344", "200005682", "200005757", "200005817",
+  "200005818", "200006052", "200006062", "200006090", "200006209", "200006710",
+  "200006759", "200006760", "200006761", "200006858", "200007113", "200007186",
+  "200007187", "200007198"
+])
+const extensoes = { "200001010": "jpeg", "200002055": "jpeg" }
 
 function mostrarMais() {
   const lote = encontrados.slice(exibidos, exibidos + TAMANHO_PAGINA)
@@ -140,6 +168,15 @@ function mostrarMais() {
     card.querySelector(".disponibilidade").textContent = item.disponivel ? "Disponível" : "Indisponível"
     if (!item.disponivel) card.classList.add("indisponivel")
     const botao = card.querySelector("button")
+    if (fotos.has(item.codigo)) {
+      const foto = document.createElement("img")
+      foto.alt = ""
+      foto.loading = "lazy"
+      foto.addEventListener("error", () => foto.remove())
+      foto.src = "assets/imagens/" + item.codigo + "." + (extensoes[item.codigo] || "jpg")
+      card.querySelector(".foto").append(foto)
+    }
+    botao.setAttribute("aria-label", "Adicionar " + item.descricao + " · " + item.almoxarifado)
     botao.disabled = !item.disponivel
     botao.addEventListener("click", () => adicionar(item))
     fragmento.append(card)
