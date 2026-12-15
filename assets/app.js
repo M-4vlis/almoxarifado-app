@@ -4,8 +4,6 @@ const $ = id => document.getElementById(id)
 const CHAVE_LISTA = "almoxarifadoListaV3"
 const CHAVE_CATALOGO = "almoxarifadoCatalogoApiV1"
 const API_MATERIAIS = "https://materiais.163-176-228-150.sslip.io:8443/v1/app/materials"
-const CACHE_FRESCO = 5 * 60 * 1000
-const LIMITE_CACHE = 24 * 60 * 60 * 1000
 const TAMANHO_PAGINA = 30
 const TEMA_SALVO = "tema"
 let materiais = []
@@ -57,60 +55,120 @@ function restaurarLista() {
   atualizarLista()
 }
 
+let atualizandoCatalogo = false
+let ultimaTentativa = 0
+let ultimoCatalogo = null
+
+function validarCatalogo(dados) {
+  const itens = dados?.materials ?? dados?.materiais
+  if (!Array.isArray(itens) || !itens.length) throw new Error("Catálogo inválido")
+  const seguros = itens.map(materialSeguro)
+  if (seguros.some(item => !item) || itens.some(item => typeof item.disponivel !== "boolean")) {
+    throw new Error("Material inválido")
+  }
+  return seguros
+}
+
+async function consultarCatalogo(url, tempo) {
+  const controlador = new AbortController()
+  const limite = setTimeout(() => controlador.abort(), tempo)
+  try {
+    const resposta = await fetch(url, { cache: "no-cache", signal: controlador.signal })
+    if (!resposta.ok) throw new Error("HTTP " + resposta.status)
+    const dados = await resposta.json()
+    return { materiais: validarCatalogo(dados), atualizadoEm: dados.updated_at || dados.atualizadoEm }
+  } finally {
+    clearTimeout(limite)
+  }
+}
+
+function aplicarCatalogo(dados, confirmado) {
+  const buscaAtual = $("busca").value
+  const localAtual = $("almoxarifado").querySelector("input:checked")?.value || ""
+  ultimoCatalogo = dados
+  materiais = dados.materiais
+  // Só uma consulta bem-sucedida à API confirma alterações na disponibilidade.
+  let removidos = false
+  if (confirmado) {
+    const disponiveis = new Set(materiais.filter(item => item.disponivel).map(chave))
+    const tamanho = lista.length
+    lista = lista.filter(item => disponiveis.has(chave(item)))
+    removidos = tamanho !== lista.length
+    if (removidos) atualizarLista()
+  }
+  $("almoxarifado").querySelectorAll("label:not(:first-of-type)").forEach(item => item.remove())
+  $("almoxarifado").querySelector("input").checked = true
+  prepararCatalogo()
+  const selecionado = [...$("almoxarifado").querySelectorAll("input")].find(item => item.value === localAtual)
+  if (selecionado) selecionado.checked = true
+  $("busca").value = buscaAtual
+  filtrar()
+  const data = new Date(dados.atualizadoEm)
+  const quando = Number.isNaN(data.getTime()) ? "data de atualização indisponível" :
+    data.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })
+  $("status").hidden = confirmado && !removidos
+  $("status").textContent = confirmado
+    ? (removidos ? "Itens que deixaram de estar disponíveis foram removidos da sua lista." : "")
+    : "Exibindo catálogo salvo, atualizado em " + quando +
+      ". A disponibilidade pode ter mudado. Tentaremos atualizar automaticamente."
+}
+
+async function atualizarCatalogo() {
+  if (atualizandoCatalogo || Date.now() - ultimaTentativa < 15000) return
+  atualizandoCatalogo = true
+  ultimaTentativa = Date.now()
+  try {
+    const dados = await consultarCatalogo(API_MATERIAIS, 12000)
+    guardarJson(CHAVE_CATALOGO, { ...dados, salvoEm: Date.now() })
+    aplicarCatalogo(dados, true)
+  } catch {
+    if (materiais.length) {
+      aplicarCatalogo(ultimoCatalogo, false)
+    } else {
+      $("status").hidden = false
+      $("status").textContent = "Não foi possível carregar o catálogo agora. Tentaremos novamente automaticamente."
+    }
+  } finally {
+    atualizandoCatalogo = false
+  }
+}
+
 async function carregarCatalogo() {
   const cache = lerJson(CHAVE_CATALOGO)
-  const idade = Date.now() - Number(cache?.salvoEm)
-  if (cache && idade >= 0 && idade < CACHE_FRESCO && Array.isArray(cache.materiais)) {
-    materiais = cache.materiais.map(materialSeguro).filter(Boolean)
-    if (materiais.length) {
-      $("status").hidden = true
-      prepararCatalogo()
-      return
-    }
-  }
+  let inicial = null
   try {
-    const controlador = new AbortController()
-    const limite = setTimeout(() => controlador.abort(), 12000)
-    let resposta
-    try {
-      resposta = await fetch(API_MATERIAIS, { cache: "no-cache", signal: controlador.signal })
-    } finally {
-      clearTimeout(limite)
+    if (cache) inicial = { ...cache, materiais: validarCatalogo(cache) }
+  } catch { /* Um cache inválido nunca impede o carregamento da cópia pública. */ }
+  if (inicial) aplicarCatalogo(inicial, false)
+  try {
+    // Mesma origem do site. Funciona inclusive no primeiro acesso sem cache local.
+    const copia = await consultarCatalogo("data/catalogo.json", 6000)
+    if (!inicial || new Date(copia.atualizadoEm) > new Date(inicial.atualizadoEm || 0)) {
+      inicial = copia
+      guardarJson(CHAVE_CATALOGO, { ...copia, salvoEm: Date.now() })
+      aplicarCatalogo(copia, false)
     }
-    if (!resposta.ok) {
-      const falha = new Error("API HTTP " + resposta.status)
-      falha.status = resposta.status
-      throw falha
-    }
-    const dados = await resposta.json()
-    if (!Array.isArray(dados?.materials)) throw new Error("Resposta inválida da API")
-    materiais = dados.materials.map(materialSeguro).filter(Boolean)
-    if (!materiais.length) throw new Error("Catálogo vazio")
-    guardarJson(CHAVE_CATALOGO, { salvoEm: Date.now(), materiais })
-    const disponiveis = new Set(materiais.filter(item => item.disponivel).map(chave))
-    const tamanhoAnterior = lista.length
-    lista = lista.filter(item => disponiveis.has(chave(item)))
-    if (lista.length !== tamanhoAnterior) {
-      atualizarLista()
-      $("status").textContent = "Itens que deixaram de estar disponíveis foram removidos da sua lista."
-    } else {
-      $("status").hidden = true
-    }
-  } catch (erro) {
-    if (erro.status === 401 || erro.status === 403) {
-      $("status").textContent = "A API de materiais ainda exige login. É necessário liberar a consulta pública na VPS."
-      return
-    }
-    if (cache && idade >= 0 && idade <= LIMITE_CACHE && Array.isArray(cache.materiais)) {
-      materiais = cache.materiais.map(materialSeguro).filter(Boolean)
-      $("status").textContent = "API indisponível. Exibindo a última consulta salva, que pode estar desatualizada."
-    } else {
-      $("status").textContent = "Não foi possível consultar a API de materiais. Verifique a conexão e recarregue a página."
-      return
-    }
-  }
-  prepararCatalogo()
+  } catch { /* A API e o cache continuam disponíveis como alternativas. */ }
+  await atualizarCatalogo()
 }
+
+window.addEventListener("online", () => {
+  if (materiais.length) atualizarCatalogo()
+  else carregarCatalogo()
+})
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    if (materiais.length) atualizarCatalogo()
+    else carregarCatalogo()
+  }
+})
+setInterval(() => {
+  if (document.visibilityState === "visible") {
+    if (materiais.length) atualizarCatalogo()
+    else carregarCatalogo()
+  }
+}, 60000)
+
 
 function prepararCatalogo() {
   const locais = [...new Set(materiais.map(item => item.almoxarifado))].sort()
@@ -339,3 +397,4 @@ $("alternarTema").addEventListener("click", () => {
 })
 restaurarLista()
 carregarCatalogo()
+

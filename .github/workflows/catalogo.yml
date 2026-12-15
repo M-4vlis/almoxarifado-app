@@ -1,0 +1,54 @@
+name: Atualizar catálogo e publicar site
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/catalogo.yml"
+      - "scripts/sincronizar_catalogo.py"
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: atualizar-catalogo
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sincronizar catálogo público
+        run: python scripts/sincronizar_catalogo.py
+      - name: Salvar catálogo atualizado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalogo.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualiza cópia pública do catálogo"
+            git push origin HEAD:main
+          fi
+      - name: Preparar arquivos públicos
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r assets data _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
