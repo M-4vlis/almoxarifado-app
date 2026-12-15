@@ -1,3 +1,5 @@
+import { ilustracao } from "./ilustracoes.js?v=1"
+
 const $ = id => document.getElementById(id)
 const CHAVE_LISTA = "almoxarifadoListaV3"
 const CHAVE_CATALOGO = "almoxarifadoCatalogoApiV1"
@@ -157,6 +159,36 @@ const fotos = new Set([
 ])
 const extensoes = { "200001010": "jpeg", "200002055": "jpeg" }
 
+// A foto cadastrada pelo código prevalece sobre a ilustração da família.
+function preencherFoto(area, item) {
+  const referencia = ilustracao(normalizar(item.descricao))
+  const original = fotos.has(item.codigo)
+  if (!original && !referencia) return
+
+  const foto = document.createElement("img")
+  foto.alt = ""
+  foto.loading = "lazy"
+  foto.decoding = "async"
+
+  function usarIlustracao() {
+    if (!referencia) return foto.remove()
+    const indice = Number(referencia.slice(1)) - 1
+    foto.className = "ilustracao"
+    foto.style.left = -(indice % 6) * 100 + "%"
+    foto.style.top = -Math.floor(indice / 6) * 100 + "%"
+    foto.onerror = () => foto.remove()
+    foto.src = "assets/ilustracoes/" + referencia[0] + ".webp"
+  }
+
+  if (original) {
+    foto.onerror = usarIlustracao
+    foto.src = "assets/imagens/" + item.codigo + "." + (extensoes[item.codigo] || "jpg")
+  } else {
+    usarIlustracao()
+  }
+  area.append(foto)
+}
+
 function mostrarMais() {
   const lote = encontrados.slice(exibidos, exibidos + TAMANHO_PAGINA)
   const fragmento = document.createDocumentFragment()
@@ -168,14 +200,7 @@ function mostrarMais() {
     card.querySelector(".disponibilidade").textContent = item.disponivel ? "Disponível" : "Indisponível"
     if (!item.disponivel) card.classList.add("indisponivel")
     const botao = card.querySelector("button")
-    if (fotos.has(item.codigo)) {
-      const foto = document.createElement("img")
-      foto.alt = ""
-      foto.loading = "lazy"
-      foto.addEventListener("error", () => foto.remove())
-      foto.src = "assets/imagens/" + item.codigo + "." + (extensoes[item.codigo] || "jpg")
-      card.querySelector(".foto").append(foto)
-    }
+    preencherFoto(card.querySelector(".foto"), item)
     botao.setAttribute("aria-label", "Adicionar " + item.descricao + " · " + item.almoxarifado)
     botao.disabled = !item.disponivel
     botao.addEventListener("click", () => adicionar(item))
@@ -241,7 +266,11 @@ function atualizarLista() {
     remover.addEventListener("click", () => { lista.splice(indice, 1); atualizarLista() })
     quantidade.append(menos, numero, mais)
     controles.append(quantidade, remover)
-    linha.append(nome, detalhe, controles)
+    const imagem = $("modeloMaterial").content.querySelector(".foto").cloneNode(true)
+    preencherFoto(imagem, item)
+    const resumo = document.createElement("div")
+    resumo.append(nome, detalhe)
+    linha.append(imagem, resumo, controles)
     area.append(linha)
   })
   $("enviarWhatsapp").disabled = !lista.length

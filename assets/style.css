@@ -215,6 +215,16 @@ main.limite { padding-top: 46px; padding-bottom: calc(112px + env(safe-area-inse
 }
 .foto .icone { color: #8995b2; width: 42%; height: auto; stroke-width: 1.45; }
 .foto img { position: absolute; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.foto img.ilustracao {
+  width: 600%;
+  height: 500%;
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+.foto:has(img) { box-shadow: 0 0 0 1px var(--linha); }
+.aviso-fotos { margin: 4px 0 8px; color: var(--cinza); font-size: .76rem; }
 .dados { grid-area: dados; align-self: end; min-width: 0; overflow-wrap: anywhere; }
 .dados h3, .item-lista strong {
   font-size: .975rem;
@@ -298,7 +308,17 @@ main.limite { padding-top: 46px; padding-bottom: calc(112px + env(safe-area-inse
 .painel-cabecalho > svg { color: var(--acao); width: 26px; height: 26px; }
 .fechar { margin-left: auto; width: 44px; border-radius: 50%; background: var(--sutil); }
 .painel-corpo { overflow: auto; overscroll-behavior: contain; padding: 0 20px max(28px,env(safe-area-inset-bottom)); }
-.item-lista { padding: 18px 0; border-bottom: 1px solid var(--linha); overflow-wrap: anywhere; }
+.item-lista {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--linha);
+  overflow-wrap: anywhere;
+}
+.item-lista .foto { grid-area: auto; border-radius: 12px; }
+.item-controles { grid-column: 1 / -1; }
 .item-lista small { color: var(--cinza); display: block; margin-top: 4px; }
 .item-controles { justify-content: space-between; margin-top: 12px; flex-wrap: wrap; }
 .quantidade { background: var(--sutil); border-radius: 50px; font-weight: 700; }
@@ -324,10 +344,10 @@ form h3 { letter-spacing: -.04em; }
 .ajuda { text-align: center; font-size: .76rem; }
 
 @media (max-width: 319px) {
-  .material .foto { display: none; }
+
   article.material {
-    grid-template-columns: auto 1fr 44px;
-    grid-template-areas: "dados dados acao" "estoque local acao";
+    grid-template-columns: 40px auto 1fr 44px;
+    grid-template-areas: "foto dados dados acao" "estoque estoque local local";
   }
   .arte { display: none; }
   h1 { max-width: 100%; }
@@ -380,7 +400,8 @@ form h3 { letter-spacing: -.04em; }
   .pesquisa { width: 55%; padding-inline: 20px; top: auto; }
   .pesquisa input { height: 60px; font-size: 1.07rem; }
   main.limite { padding-block: 30px 68px; }
-  .titulo { margin-top: 30px; padding-bottom: 18px; border-bottom: 1px solid var(--linha); }
+  .titulo { margin-top: 30px; }
+  .aviso-fotos { font-size: .84rem; padding-bottom: 16px; border-bottom: 1px solid var(--linha); }
   .titulo h2 { font-size: 1.7rem; }
   #totalResultados { font-size: .96rem; }
   .material {
