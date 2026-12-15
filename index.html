@@ -3,45 +3,200 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#172a43">
+  <meta name="theme-color" content="#092f35">
   <title>Almoxarifado Inteligente</title>
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
   <script type="module" src="assets/app.js?v=3"></script>
 </head>
 <body>
-  <header class="topo"><div class="topo-conteudo">
-    <div class="marca"><span class="marca-icone" aria-hidden="true">▣</span><div><strong>Almoxarifado Inteligente</strong><small>Consulta de materiais</small></div></div>
-    <div class="acoes-topo"><button id="alternarTema" class="botao-tema" type="button" aria-label="Alternar tema">☾</button><button id="abrirLista" class="botao-lista" type="button">Lista <span id="contadorLista">0</span></button></div>
-  </div></header>
-  <main class="conteudo">
-    <section class="introducao"><p class="etiqueta">Encontre o que você precisa</p><h1>Buscar material</h1><p>Consulte a disponibilidade no almoxarifado e monte sua lista.</p></section>
-    <section class="filtros" aria-label="Filtros de materiais">
-      <label for="busca">Material ou código</label><input id="busca" type="search" placeholder="Ex.: papel A4 ou 200001234" autocomplete="off" enterkeyhint="search">
-      <label for="almoxarifado">Almoxarifado</label><select id="almoxarifado"><option value="">Todos os almoxarifados</option></select>
-    </section>
-    <div class="linha-resultados"><h2>Materiais</h2><span id="totalResultados" aria-live="polite"></span></div>
-    <p id="status" class="status" role="status">Carregando materiais…</p>
-    <div id="resultados" class="resultados" aria-live="polite"></div>
-    <button id="mostrarMais" class="mostrar-mais" type="button" hidden>Mostrar mais materiais</button>
+  <header class="topo">
+    <div class="limite topo-conteudo">
+      <div class="marca">
+        <svg viewBox="0 0 40 44" width="36" height="40" aria-hidden="true">
+          <path fill="#76efd0" d="M20 0 39 10 20 20 1 10Z"/>
+          <path fill="#39c8a7" d="M1 13 18.5 22.5V43L1 33Z"/>
+          <path fill="#bcffea" d="M39 13 21.5 22.5V43L39 33Z"/>
+          <path fill="#092f35" d="m9 5.8 3-1.6L31 14v10l-3 1.6v-10Z"/>
+        </svg>
+        <strong>Almoxarifado <span>Inteligente</span></strong>
+      </div>
+      <div class="acoes-topo">
+        <div class="tema">
+          <button id="alternarTema" type="button" aria-label="Alternar tema">☾</button>
+          <svg class="icone lua" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 13A9.3 9.3 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+          </svg>
+          <svg class="icone sol" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+          </svg>
+        </div>
+        <button id="abrirLista" class="botao-lista" type="button">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="2" width="8" height="5" rx="2"/>
+            <path d="M8 4.5H6a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2M8 12h8m-8 5h5"/>
+          </svg>
+          <span>Lista</span>
+          <span id="contadorLista" aria-live="polite">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="busca-fundo">
+      <div class="limite">
+        <section class="introducao">
+          <div>
+            <h1>Buscar material<span aria-hidden="true">.</span></h1>
+            <p>Consulte a disponibilidade e monte sua lista.</p>
+          </div>
+          <svg class="ilustracao" viewBox="0 0 440 176" aria-hidden="true">
+            <defs>
+              <pattern id="grade" width="88" height="46" patternUnits="userSpaceOnUse" x="20" y="8">
+                <path d="M0 0 88 46M0 46 88 0" stroke="#8cecd6" stroke-opacity=".15" fill="none"/>
+              </pattern>
+              <g id="caixa">
+                <path fill="var(--tampa)" d="M0 0 42 22 0 44-42 22Z"/>
+                <path fill="var(--frente)" d="M-42 22 0 44v45l-42-22Z"/>
+                <path fill="var(--lado)" d="M42 22 0 44v45l42-22Z"/>
+                <path fill="#fff" opacity=".52" d="m-26 13.6 10-5.2 42 22v15l-10 5.2v-15Z"/>
+                <g transform="matrix(1 .524 0 1 -35 43)">
+                  <rect width="19" height="15" rx="1.5" fill="#fff" opacity=".88"/>
+                  <path stroke="#164448" stroke-width="1.5" d="M3 3v6m3-6v6m2-6v6m4-6v6m3-6v6M3 12h8"/>
+                </g>
+                <path d="m27 66 9-5" stroke="#092f35" stroke-width="3" opacity=".48"/>
+              </g>
+            </defs>
+            <path fill="url(#grade)" d="M0 0h440v176H0Z"/>
+            <g fill="none" stroke="#7cebd2" stroke-width="1.5">
+              <path d="m8 144 103-54 72 38m107 7 68-35 34 18 48-25" stroke-dasharray="5 5"/>
+              <circle cx="111" cy="90" r="5" fill="#7cebd2"/>
+              <circle cx="392" cy="118" r="5" fill="#7cebd2"/>
+              <path d="M133 34h16m-8-8v16m229 3h12m-6-6v12M74 133h10m-5-5v10"/>
+            </g>
+            <g class="caixa-verde">
+              <use href="#caixa" x="240" y="54"/>
+              <use href="#caixa" x="196" y="77"/>
+            </g>
+            <use href="#caixa" class="caixa-clara" x="284" y="77"/>
+            <use href="#caixa" class="caixa-ouro" x="240" y="7"/>
+          </svg>
+        </section>
+
+        <section class="filtros" aria-label="Filtros de materiais">
+          <div class="campo">
+            <label for="busca">Material ou código</label>
+            <div class="controle">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>
+              </svg>
+              <input id="busca" type="search" placeholder="Ex.: papel A4 ou 200001234" autocomplete="off" enterkeyhint="search">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="almoxarifado">Almoxarifado</label>
+            <div class="controle">
+              <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 21V8l10-5 10 5v13H2Zm4 0V11h12v10M6 14.5h12M6 18h12"/>
+              </svg>
+              <select id="almoxarifado">
+                <option value="">Todos os almoxarifados</option>
+              </select>
+              <svg class="icone seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="limite catalogo">
+      <div class="linha-resultados">
+        <h2>Materiais</h2>
+        <span id="totalResultados" aria-live="polite"></span>
+      </div>
+      <p id="status" class="status" role="status">Carregando materiais…</p>
+      <div id="resultados" class="resultados" aria-live="polite"></div>
+      <button id="mostrarMais" class="mostrar-mais" type="button" hidden>
+        Mostrar mais materiais
+        <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
   </main>
+
   <div id="painelLista" class="sobreposicao" hidden>
     <div class="fundo-painel" data-fechar></div>
     <section class="painel" role="dialog" aria-modal="true" aria-labelledby="tituloLista">
-      <div class="painel-cabecalho"><div><p class="etiqueta">Solicitação</p><h2 id="tituloLista">Minha lista</h2></div><button class="fechar" type="button" data-fechar aria-label="Fechar lista">×</button></div>
+      <div class="painel-cabecalho">
+        <div>
+          <p>Solicitação</p>
+          <h2 id="tituloLista">Minha lista</h2>
+        </div>
+        <button class="fechar" type="button" data-fechar aria-label="Fechar lista">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
       <div class="painel-corpo">
-        <div id="itensLista" class="itens-lista"></div>
+        <div id="itensLista" class="itens-lista">
+          <p class="vazia">Sua lista está vazia. Busque um material disponível para começar.</p>
+        </div>
         <form id="formSolicitacao">
           <h3>Dados para retirada</h3>
-          <label for="glpi">Número do GLPI</label><input id="glpi" name="glpi" inputmode="numeric" autocomplete="off" required>
-          <label for="nome">Nome de quem vai retirar</label><input id="nome" name="nome" autocomplete="name" required>
-          <label for="matricula">Matrícula</label><input id="matricula" name="matricula" inputmode="numeric" autocomplete="off" required>
-          <label for="localUso">Local de utilização</label><input id="localUso" name="localUso" required>
-          <button id="enviarWhatsapp" class="enviar" type="submit">Continuar no WhatsApp ↗</button>
+          <div class="campo">
+            <label for="glpi">Número do GLPI</label>
+            <input id="glpi" name="glpi" inputmode="numeric" autocomplete="off" required>
+          </div>
+          <div class="campo">
+            <label for="nome">Nome de quem vai retirar</label>
+            <input id="nome" name="nome" autocomplete="name" required>
+          </div>
+          <div class="campo">
+            <label for="matricula">Matrícula</label>
+            <input id="matricula" name="matricula" inputmode="numeric" autocomplete="off" required>
+          </div>
+          <div class="campo">
+            <label for="localUso">Local de utilização</label>
+            <input id="localUso" name="localUso" required>
+          </div>
+          <button id="enviarWhatsapp" class="enviar" type="submit" disabled>
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 17a9.5 9.5 0 1 1 3.2 3.2L2 22Z"/>
+              <path fill="currentColor" stroke="none" d="M8 7q1-1 1.8.3l1 2q.3.6-.4 1.2l-.6.7q1 2 3.3 3.1l.9-1q.5-.6 1.2-.2l2 1q1 .6.2 1.9-1 1.7-3.4 1-4.8-1.5-6.5-6Q6.5 8.5 8 7"/>
+            </svg>
+            Continuar no WhatsApp
+          </button>
           <p class="ajuda">Confira a mensagem no WhatsApp e toque em enviar.</p>
         </form>
       </div>
     </section>
   </div>
-  <template id="modeloMaterial"><article class="material"><div class="material-info"><span class="codigo"></span><h3></h3><p class="local"></p></div><div class="material-acao"><span class="disponibilidade"></span><button type="button">Adicionar</button></div></article></template>
+
+  <template id="modeloMaterial">
+    <article class="material">
+      <div class="material-topo">
+        <div class="identificacao">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5v14M7 5v14m3-14v14m5-14v14m2-14v14m4-14v14"/>
+          </svg>
+          <span class="codigo"></span>
+        </div>
+        <span class="disponibilidade"></span>
+      </div>
+      <h3></h3>
+      <div class="material-acao">
+        <div class="origem">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/>
+            <circle cx="12" cy="10" r="2.6"/>
+          </svg>
+          <p class="local"></p>
+        </div>
+        <button type="button">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Adicionar
+        </button>
+      </div>
+    </article>
+  </template>
 </body>
 </html>
